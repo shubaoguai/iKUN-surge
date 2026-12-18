@@ -6,3 +6,6 @@
 
 [MITM]
 hostname = %INSERT% helper.2bulu.com
+
+[URL Rewrite]
+^https://helper\.2bulu\.com/(search/searchHotKeyList|promote/getAppUserModule|proSpecial/allData) - reject-dict
