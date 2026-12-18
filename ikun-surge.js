@@ -1,1 +1,10 @@
-Y29uc3QgdXJsID0gJHJlcXVlc3QudXJsLnJlcGxhY2UoL15odHRwcz86XC9cL2lrdW5cLmJveGpzXC5jb20vLCAnaHR0cDovLzEyNy4wLjAuMTo1MTA4Jyk7CmNvbnN0IG1ldGhvZCA9ICgkcmVxdWVzdC5tZXRob2QgfHwgJ0dFVCcpLnRvTG93ZXJDYXNlKCk7CmNvbnN0IGhlYWRlcnMgPSBPYmplY3QuYXNzaWduKHt9LCAkcmVxdWVzdC5oZWFkZXJzKTsKZGVsZXRlIGhlYWRlcnNbJ0hvc3QnXTsgZGVsZXRlIGhlYWRlcnNbJ2hvc3QnXTsKY29uc3Qgb3B0cyA9IHt1cmwsIGhlYWRlcnN9OwppZiAoJHJlcXVlc3QuYm9keSkgb3B0cy5ib2R5ID0gJHJlcXVlc3QuYm9keTsKJGh0dHBDbGllbnRbbWV0aG9kXShvcHRzLCAoZXJyLCByZXNwLCBkYXRhKSA9PiB7CiAgaWYgKGVycikgeyAkZG9uZSh7cmVzcG9uc2U6e3N0YXR1czo1MDIsaGVhZGVyczp7J0NvbnRlbnQtVHlwZSc6J3RleHQvcGxhaW4nfSxib2R5OidicmlkZ2UgZXJyb3I6ICcrZXJyfX0pOyB9CiAgZWxzZSB7ICRkb25lKHtyZXNwb25zZTp7c3RhdHVzOnJlc3Auc3RhdHVzLGhlYWRlcnM6cmVzcC5oZWFkZXJzLGJvZHk6ZGF0YX19KTsgfQp9KTsK
+const url = $request.url.replace(/^https?:\/\/ikun\.boxjs\.com/, 'http://127.0.0.1:5108');
+const method = ($request.method || 'GET').toLowerCase();
+const headers = Object.assign({}, $request.headers);
+delete headers['Host']; delete headers['host'];
+const opts = {url, headers};
+if ($request.body) opts.body = $request.body;
+$httpClient[method](opts, (err, resp, data) => {
+  if (err) { $done({response:{status:502,headers:{'Content-Type':'text/plain'},body:'bridge error: '+err}}); }
+  else { $done({response:{status:resp.status,headers:resp.headers,body:data}}); }
+});
