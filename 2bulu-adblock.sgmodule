@@ -1,0 +1,11 @@
+#!name=两步路去广告 iKUN
+#!desc=屏蔽两步路广告
+
+[Rule]
+DOMAIN-SUFFIX,funlinkads.com,REJECT
+DOMAIN-SUFFIX,anythinktech.com,REJECT
+DOMAIN,adse.ximalaya.com,REJECT
+DOMAIN,ad-incentive.ximalaya.com,REJECT
+
+[URL Rewrite]
+^https?://helper\.2bulu\.com/(adConfig|advert|getSplash) - reject
