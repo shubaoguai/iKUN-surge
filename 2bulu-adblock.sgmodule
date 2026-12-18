@@ -2,7 +2,7 @@
 #!desc=屏蔽两步路广告
 
 [Script]
-2bulu-clean = type=http-response,pattern=^https://helper\.2bulu\.com/getAppEntranceConfig,requires-body=true,script-path=https://raw.githubusercontent.com/shubaoguai/iKUN-surge/main/2bulu-clean.js
+2bulu-clean = type=http-response,pattern=^https://helper\.2bulu\.com/getAppEntranceConfig,requires-body=true,max-size=2097152,script-path=https://raw.githubusercontent.com/shubaoguai/iKUN-surge/main/2bulu-clean.js
 
 [MITM]
 hostname = %INSERT% helper.2bulu.com
