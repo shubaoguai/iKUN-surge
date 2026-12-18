@@ -9,3 +9,6 @@ DOMAIN,ad-incentive.ximalaya.com,REJECT
 
 [URL Rewrite]
 ^https?://helper\.2bulu\.com/(adConfig|advert|getSplash) - reject
+
+[MITM]
+hostname = %INSERT% helper.2bulu.com
