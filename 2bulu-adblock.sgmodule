@@ -7,8 +7,6 @@ DOMAIN-SUFFIX,anythinktech.com,REJECT
 DOMAIN,adse.ximalaya.com,REJECT
 DOMAIN,ad-incentive.ximalaya.com,REJECT
 
-[URL Rewrite]
-^https?://helper\.2bulu\.com/(.*[Aa]d.*|.*[Bb]anner.*|getSplash) - reject
 
 [MITM]
 hostname = %INSERT% helper.2bulu.com
