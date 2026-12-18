@@ -1,4 +1,4 @@
-const url = $request.url.replace(/^https?:\/\/ikun\.boxjs\.com/, 'http://127.0.0.1:5108');
+const url = $request.url.replace(/^https?:\/\/ikun\.114514999\.xyz/, 'http://127.0.0.1:5108');
 const method = ($request.method || 'GET').toLowerCase();
 const headers = Object.assign({}, $request.headers);
 delete headers['Host']; delete headers['host'];
