@@ -256,7 +256,7 @@ function GetCookie() {
         const headers = ObjectKeys2LowerCase($request.headers);
         $.newToken = headers['authorization'];
         headers['blackbox'] && $.setdata(headers['blackbox'], 'tuhu_blackbox'), $.log(`blackbox: ${headers['blackbox']}`);  // 更新 blackbox
-        if (/User\/GetInternalCenterInfo/.test($request.url) && !new RegExp($.newToken).test($.token)) {
+        if ($.newToken && !new RegExp($.newToken).test($.token)) {
             $.tokenArr.push($.newToken);
             $.log(`开始新增用户数据 ${$.newToken}`);
             $.setdata($.toStr($.tokenArr), 'tuhu_token');
