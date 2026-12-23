@@ -29,7 +29,8 @@ else {
   if (!s.uid || !s.token) { $done({}); }
   else {
     const value = JSON.stringify(s);
-    if ($persistentStore.read('pdd_synced') === value) { $done({}); }
+    const dedupe = s.uid + '|' + s.token;
+    if ($persistentStore.read('pdd_synced') === dedupe) { $done({}); }
     else {
       $httpClient.post({
         url: 'http://168.110.30.90:5701/sync',
@@ -39,7 +40,7 @@ else {
         try {
           const msg = JSON.parse(d).msg;
           if (msg !== 'unchanged') {
-            $persistentStore.write(value, 'pdd_synced');
+            $persistentStore.write(dedupe, 'pdd_synced');
             $notification.post('青龙同步', '', '拼多多登录信息已同步到青龙');
           }
         } catch (err) { $notification.post('青龙同步', '', '拼多多同步失败: ' + (e || d)); }
