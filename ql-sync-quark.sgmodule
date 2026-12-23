@@ -1,0 +1,9 @@
+#!name=夸克凭证抓取(BoxJS+青龙)
+#!desc=打开夸克 App 签到领空间页自动抓 kps/sign/vcode，存入 BoxJS 并同步青龙 QUARK_CRED，签到在青龙每天 04:45 跑。argument 填青龙应用密钥（与途虎同步同一个）。
+#!arguments=client_secret:青龙应用密钥
+
+[Script]
+夸克抓取同步 = type=http-request,pattern=^https:\/\/drive-m\.quark\.cn\/1\/clouddrive\/.*[?&]kps=,requires-body=0,max-size=0,script-path=https://raw.githubusercontent.com/shubaoguai/iKUN-surge/main/quark-capture-boxjs.js,argument=client_secret={{{client_secret}}}
+
+[MITM]
+hostname = %APPEND% drive-m.quark.cn
