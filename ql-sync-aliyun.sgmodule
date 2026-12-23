@@ -1,0 +1,9 @@
+#!name=阿里云Cookie同步青龙
+#!desc=打开阿里云 App 积分商城自动抓 Cookie，直接同步青龙 aliyunWeb_data，任务在青龙跑。argument 填青龙应用密钥（与途虎同步同一个）。
+#!arguments=client_secret:青龙应用密钥
+
+[Script]
+阿里云Cookie抓取 = type=http-request,pattern=^https://developer\.aliyun\.com/developer/api/my/user/getUser,script-path=https://raw.githubusercontent.com/shubaoguai/iKUN-surge/main/ql-sync-aliyun.js,argument=client_secret={{{client_secret}}},requires-body=false,timeout=5
+
+[MITM]
+hostname = %APPEND% developer.aliyun.com
