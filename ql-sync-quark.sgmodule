@@ -1,5 +1,5 @@
 #!name=夸克凭证同步青龙
-#!desc=打开夸克 App 签到领空间页自动抓 kps/sign/vcode，直接同步青龙 QUARK_CRED（不存 BoxJS），签到在青龙每天 04:45 跑。argument 填青龙应用密钥（与途虎同步同一个）。
+#!desc=打开夸克 App 签到领空间页自动抓 kps/sign/vcode，直接同步青龙 QUARK_CRED（不存 BoxJS），签到在青龙每天 08:19 跑。argument 填青龙应用密钥（与途虎同步同一个）。
 #!arguments=client_secret:青龙应用密钥
 
 [Script]
