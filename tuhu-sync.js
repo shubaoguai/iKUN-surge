@@ -256,14 +256,17 @@ function GetCookie() {
         const headers = ObjectKeys2LowerCase($request.headers);
         $.newToken = headers['authorization'];
         headers['blackbox'] && $.setdata(headers['blackbox'], 'tuhu_blackbox'), $.log(`blackbox: ${headers['blackbox']}`);  // 更新 blackbox
-        if ($.newToken && !new RegExp($.newToken).test($.token)) {
+        const _lk = ($persistentStore.read('tuhu_sync_lock') || '').split('\n');
+        const _locked = _lk[0] === $.newToken && Date.now() - Number(_lk[1] || 0) < 60000;
+        if ($.newToken && !_locked && !new RegExp($.newToken).test($.token)) {
+            $persistentStore.write($.newToken + '\n' + Date.now(), 'tuhu_sync_lock');
             $.tokenArr.push($.newToken);
             $.log(`开始新增用户数据 ${$.newToken}`);
             $.setdata($.toStr($.tokenArr), 'tuhu_token');
             // 同步到青龙（甲骨文中继）
             try {
               const secret = Object.fromEntries(($argument || '').split('&').map(x => x.split('=').map(decodeURIComponent))).client_secret;
-              $httpClient.post({url:'http://168.110.30.90:5701/sync',headers:{'Content-Type':'application/json','X-Secret':secret},body:JSON.stringify({name:'TUHU_TOKEN',value:$.toStr($.tokenArr)})},(e,r,d)=>{ $.log('青龙同步: '+(e||d)); });
+              $httpClient.post({url:'http://168.110.30.90:5701/sync',headers:{'Content-Type':'application/json','X-Secret':secret},body:JSON.stringify({name:'TUHU_TOKEN',value:$.toStr($.tokenArr)})},(e,r,d)=>{ if(e) $persistentStore.write('','tuhu_sync_lock'); $.log('青龙同步: '+(e||d)); });
             } catch(e) {}
             $.msg($.name, ``, `Token 获取成功。🎉`);
         } else {
