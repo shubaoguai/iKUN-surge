@@ -25,11 +25,35 @@ else {
   if (!api && /iPhone|iPad|Android/i.test(h['user-agent'] || '')) s.ua = h['user-agent'];
   if ((h['anti-token'] || '').length >= 20) s.anti = h['anti-token'];
   if (h.referer && h.referer.startsWith(host + '/') && /xbrand_points_landing|tandy_vase/.test(h.referer)) s.page = h.referer;
+  // 消费券入口参数（上游 v1.2.0 rememberEntry 同法）：token 变化先清旧入口
+  if (old.token && s.token && s.token !== old.token) { delete s.couponEntry; delete s.couponFrom; delete s.couponTag; }
+  const couponPage = host + '/xbrand_special_sale.html';
+  const couponIndex = host + '/proxy/api/api/brand-sega/special-sale-coupon/index';
+  const param = (u, name) => {
+    const piece = u.split('#')[0].split('?').slice(1).join('?').split('&').find(x => x.startsWith(name + '='));
+    if (!piece) return '';
+    try {
+      const v = decodeURIComponent(piece.slice(name.length + 1));
+      return v.length <= 2048 && !/[\x00-\x1f\x7f]/.test(v) ? v : '';
+    } catch (e) { return ''; }
+  };
+  if (uid && uid === s.uid && s.token && (!token || token === s.token)) {
+    const pageUrl = [r.url, h.referer || ''].find(u => u.startsWith(host + '/') &&
+      (u.split(/[?#]/)[0] === couponPage || param(u, '__rp_name') === 'xbrand_special_sale'));
+    if (pageUrl || r.url.split(/[?#]/)[0] === couponIndex) {
+      const entry = pageUrl && param(pageUrl, 'encrypt_access_from');
+      const source = pageUrl && param(pageUrl, 'access_from');
+      if (entry) s.couponEntry = entry;
+      if (source) s.couponFrom = source;
+      const tag = h.etag || c.ETag || c.etag;
+      if (tag && /^[\x21-\x7e]{1,512}$/.test(tag)) s.couponTag = tag;
+    }
+  }
   $persistentStore.write(JSON.stringify(s), 'pdd_synced_data');
   if (!s.uid || !s.token) { $done({}); }
   else {
     const value = JSON.stringify(s);
-    const dedupe = s.uid + '|' + s.token;
+    const dedupe = [s.uid, s.token, s.couponEntry || '', s.couponFrom || '', s.couponTag || ''].join('|');
     if ($persistentStore.read('pdd_synced') === dedupe) { $done({}); }
     else {
       $httpClient.post({
@@ -41,7 +65,7 @@ else {
           const msg = JSON.parse(d).msg;
           if (msg !== 'unchanged') {
             $persistentStore.write(dedupe, 'pdd_synced');
-            $notification.post('青龙同步', '', '拼多多登录信息已同步到青龙');
+            $notification.post('青龙同步', '', s.couponEntry ? '拼多多登录信息+消费券入口已同步到青龙' : '拼多多登录信息已同步到青龙');
           }
         } catch (err) { $notification.post('青龙同步', '', '拼多多同步失败: ' + (e || d)); }
         $done({});
