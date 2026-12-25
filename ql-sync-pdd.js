@@ -53,9 +53,12 @@ else {
   if (!s.uid || !s.token) { $done({}); }
   else {
     const value = JSON.stringify(s);
-    const dedupe = [s.uid, s.token, s.couponEntry || '', s.couponFrom || '', s.couponTag || ''].join('|');
-    if ($persistentStore.read('pdd_synced') === dedupe) { $done({}); }
+    const dedupe = [s.uid, s.token, s.couponEntry || '', s.couponFrom || ''].join('|');
+    const lock = ($persistentStore.read('pdd_sync_lock') || '').split('\n');
+    if ($persistentStore.read('pdd_synced') === dedupe ||
+        (lock[0] === dedupe && Date.now() - Number(lock[1] || 0) < 60000)) { $done({}); }
     else {
+      $persistentStore.write(dedupe + '\n' + Date.now(), 'pdd_sync_lock');
       $httpClient.post({
         url: 'http://168.110.30.90:5701/sync',
         headers: { 'Content-Type': 'application/json', 'X-Secret': args.client_secret },
@@ -63,11 +66,14 @@ else {
       }, (e, resp, d) => {
         try {
           const msg = JSON.parse(d).msg;
+          $persistentStore.write(dedupe, 'pdd_synced');
           if (msg !== 'unchanged') {
-            $persistentStore.write(dedupe, 'pdd_synced');
             $notification.post('青龙同步', '', s.couponEntry ? '拼多多登录信息+消费券入口已同步到青龙' : '拼多多登录信息已同步到青龙');
           }
-        } catch (err) { $notification.post('青龙同步', '', '拼多多同步失败: ' + (e || d)); }
+        } catch (err) {
+          $persistentStore.write('', 'pdd_sync_lock');
+          $notification.post('青龙同步', '', '拼多多同步失败: ' + (e || d));
+        }
         $done({});
       });
     }

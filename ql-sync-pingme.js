@@ -14,8 +14,10 @@ else {
   const cred = JSON.stringify({ headers: $request.headers || {}, paramsRaw });
   const stable = JSON.stringify(Object.keys(paramsRaw).filter(k => k !== 'sign' && k !== 'signDate').sort().map(k => k + '=' + paramsRaw[k]));
   const old = $persistentStore.read('pingme_cred_synced');
-  if (old === stable) { $done({}); }
+  const lock = ($persistentStore.read('pingme_sync_lock') || '').split('\n');
+  if (old === stable || (lock[0] === stable && Date.now() - Number(lock[1] || 0) < 60000)) { $done({}); }
   else {
+    $persistentStore.write(stable + '\n' + Date.now(), 'pingme_sync_lock');
     $httpClient.post({
       url: 'http://168.110.30.90:5701/sync',
       headers: { 'Content-Type': 'application/json', 'X-Secret': args.client_secret },
@@ -23,11 +25,14 @@ else {
     }, (e, r, d) => {
       try {
         const msg = JSON.parse(d).msg;
+        $persistentStore.write(stable, 'pingme_cred_synced');
         if (msg !== 'unchanged') {
-          $persistentStore.write(stable, 'pingme_cred_synced');
           $notification.post('青龙同步', '', 'PingMe 凭证已同步到青龙');
         }
-      } catch (err) { $notification.post('青龙同步', '', 'PingMe 同步失败: ' + (e || d)); }
+      } catch (err) {
+          $persistentStore.write('', 'pingme_sync_lock');
+          $notification.post('青龙同步', '', 'PingMe 同步失败: ' + (e || d));
+        }
       $done({});
     });
   }
